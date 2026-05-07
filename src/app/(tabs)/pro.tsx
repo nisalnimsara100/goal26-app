@@ -4,18 +4,22 @@ import {
   StatusBar, Animated, Dimensions, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
+
+// Components
+import BenefitItem from '../../components/BenefitItem';
+import PlanCard from '../../components/PlanCard';
 
 const { width, height } = Dimensions.get('window');
 
 const IMG_TROPHY = require('../../../assets/images/app/wc_trophy.png');
 
 const BENEFITS = [
-  { icon: 'tv-outline', lib: 'ionicons', text: 'All matches live, zero blackouts', sub: 'Watch every group, knockout & final' },
-  { icon: 'ban-outline', lib: 'ionicons', text: 'Zero ads, ever', sub: 'Pure, uninterrupted match experience' },
-  { icon: 'stats-chart-outline', lib: 'ionicons', text: 'Full stats & analytics', sub: 'Deep dive into every player & team' },
-  { icon: 'notifications-outline', lib: 'ionicons', text: 'Live match alerts', sub: 'Goals, cards, results — instant push' },
+  { icon: 'tv-outline', text: 'All matches live, zero blackouts', sub: 'Watch every group, knockout & final' },
+  { icon: 'ban-outline', text: 'Zero ads, ever', sub: 'Pure, uninterrupted match experience' },
+  { icon: 'stats-chart-outline', text: 'Full stats & analytics', sub: 'Deep dive into every player & team' },
+  { icon: 'notifications-outline', text: 'Live match alerts', sub: 'Goals, cards, results — instant push' },
 ];
 
 export default function ProScreen() {
@@ -57,13 +61,8 @@ export default function ProScreen() {
 
           {/* Hero section */}
           <Animated.View style={[s.heroSection, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
-            {/* Animated radial glow */}
             <Animated.View style={[s.radialGlow, { opacity: glowAnim }]} />
-
-            {/* Trophy image */}
             <Image source={IMG_TROPHY} style={s.trophyImg} />
-
-            {/* 26 badge overlay */}
             <View style={s.badge26}>
               <Text style={s.badge26Text}>26</Text>
             </View>
@@ -77,72 +76,48 @@ export default function ProScreen() {
           </Animated.View>
 
           {/* Benefits */}
-          <View style={s.benefitsCard}>
-            <View style={s.benefitsTitle}>
+          <View style={s.card}>
+            <View style={s.cardHeader}>
               <MaterialCommunityIcons name="star-circle" size={14} color={Colors.teal} />
-              <Text style={s.benefitsTitleText}>WHAT'S INCLUDED</Text>
+              <Text style={s.cardHeaderText}>WHAT'S INCLUDED</Text>
             </View>
             {BENEFITS.map((b, i) => (
-              <View key={i} style={[s.benefit, i < BENEFITS.length - 1 && s.benefitBorder]}>
-                <View style={s.checkCircle}>
-                  <Ionicons name="checkmark" size={14} color={Colors.teal} />
-                </View>
-                <View style={[s.benefitIconBox, { backgroundColor: Colors.brand + '18' }]}>
-                  <Ionicons name={b.icon as any} size={18} color={Colors.brand} />
-                </View>
-                <View style={s.benefitText}>
-                  <Text style={s.benefitMain}>{b.text}</Text>
-                  <Text style={s.benefitSub}>{b.sub}</Text>
-                </View>
-              </View>
+              <BenefitItem 
+                key={i} 
+                {...b} 
+                isLast={i === BENEFITS.length - 1} 
+              />
             ))}
           </View>
 
           {/* Plan comparison */}
           <View style={s.plansRow}>
-            <View style={s.planCard}>
-              <View style={s.planHeader}>
-                <Ionicons name="person-outline" size={16} color={Colors.textSecondary} />
-                <Text style={s.planName}>Free</Text>
-              </View>
-              <Text style={s.planPrice}>LKR 0</Text>
-              <Text style={s.planPer}>/month forever</Text>
-              {[
+            <PlanCard 
+              name="Free"
+              price="LKR 0"
+              per="/month forever"
+              icon="person-outline"
+              features={[
                 { ok: true, text: '5 matches/week' },
                 { ok: false, text: 'Ad-free experience' },
                 { ok: false, text: 'Full stats access' },
                 { ok: false, text: 'Live alerts' },
-              ].map((f, i) => (
-                <View key={i} style={s.planFeatureRow}>
-                  <Ionicons name={f.ok ? 'checkmark-circle' : 'close-circle'} size={14} color={f.ok ? Colors.teal : Colors.textMuted} />
-                  <Text style={[s.planFeature, !f.ok && { color: Colors.textMuted }]}>{f.text}</Text>
-                </View>
-              ))}
-            </View>
-
-            <View style={s.planCardPro}>
-              <View style={s.bestBadge}>
-                <MaterialCommunityIcons name="crown" size={9} color={Colors.amber} />
-                <Text style={s.bestBadgeText}>BEST VALUE</Text>
-              </View>
-              <View style={s.planHeader}>
-                <MaterialCommunityIcons name="lightning-bolt" size={16} color={Colors.brand} />
-                <Text style={[s.planName, { color: Colors.brand }]}>Pro</Text>
-              </View>
-              <Text style={[s.planPrice, { color: Colors.white }]}>LKR 490</Text>
-              <Text style={s.planPer}>/month</Text>
-              {[
+              ]}
+            />
+            <PlanCard 
+              name="Pro"
+              price="LKR 490"
+              per="/month"
+              icon="lightning-bolt"
+              isPro
+              bestValue
+              features={[
                 { ok: true, text: 'All matches live' },
                 { ok: true, text: 'Ad-free experience' },
                 { ok: true, text: 'Full stats access' },
                 { ok: true, text: 'Live alerts' },
-              ].map((f, i) => (
-                <View key={i} style={s.planFeatureRow}>
-                  <Ionicons name="checkmark-circle" size={14} color={Colors.teal} />
-                  <Text style={s.planFeature}>{f.text}</Text>
-                </View>
-              ))}
-            </View>
+              ]}
+            />
           </View>
 
           {/* CTA */}
@@ -155,7 +130,6 @@ export default function ProScreen() {
 
             <Text style={s.priceNote}>LKR 490 / month · Cancel anytime · No hidden fees</Text>
 
-            {/* Trust signals */}
             <View style={s.trustRow}>
               {[
                 { icon: 'shield-checkmark-outline', label: 'Secure' },
@@ -170,18 +144,17 @@ export default function ProScreen() {
             </View>
           </View>
 
-          {/* FAQ mini */}
-          <View style={s.faqCard}>
-            <View style={s.faqHeader}>
+          {/* FAQ */}
+          <View style={s.card}>
+            <View style={s.cardHeader}>
               <Ionicons name="help-circle-outline" size={14} color={Colors.brand} />
-              <Text style={s.faqTitle}>QUICK ANSWERS</Text>
+              <Text style={s.cardHeaderText}>QUICK ANSWERS</Text>
             </View>
             {[
               { q: 'Can I cancel anytime?', a: 'Yes. No contracts, cancel from your profile anytime.' },
               { q: 'What payment methods?', a: 'Visa, Mastercard, PayPal, and local bank cards.' },
-              { q: 'Is it available worldwide?', a: 'Yes, Goal26 Pro is available in all 195 countries.' },
             ].map((faq, i) => (
-              <TouchableOpacity key={i} style={[s.faqRow, i < 2 && s.faqBorder]}>
+              <TouchableOpacity key={i} style={[s.faqRow, i === 0 && s.faqBorder]}>
                 <View style={s.faqQ}>
                   <Text style={s.faqQText}>{faq.q}</Text>
                   <Text style={s.faqAText}>{faq.a}</Text>
@@ -226,28 +199,11 @@ const s = StyleSheet.create({
   proTitle: { color: Colors.white, fontSize: 34, fontFamily: 'Raleway_900Black', letterSpacing: -0.5, textAlign: 'center' },
   proSub: { color: Colors.textSecondary, fontSize: 13, fontFamily: 'Raleway_500Medium', textAlign: 'center', marginTop: 8, lineHeight: 20, paddingHorizontal: 20 },
 
-  benefitsCard: { marginHorizontal: 16, backgroundColor: Colors.cardBg, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, marginBottom: 16 },
-  benefitsTitle: { flexDirection: 'row', alignItems: 'center', gap: 7, padding: 14, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  benefitsTitleText: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_700Bold', letterSpacing: 1.5 },
-  benefit: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
-  benefitBorder: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  checkCircle: { width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(45, 212, 191, 0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(45, 212, 191, 0.3)' },
-  benefitIconBox: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  benefitText: { flex: 1 },
-  benefitMain: { color: Colors.textPrimary, fontSize: 14, fontFamily: 'Raleway_700Bold', marginBottom: 2 },
-  benefitSub: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_400Regular' },
+  card: { marginHorizontal: 16, backgroundColor: Colors.cardBg, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, marginBottom: 16 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 7, padding: 14, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  cardHeaderText: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_700Bold', letterSpacing: 1.5 },
 
   plansRow: { flexDirection: 'row', marginHorizontal: 16, gap: 12, marginBottom: 20 },
-  planCard: { flex: 1, backgroundColor: Colors.cardBg, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: Colors.border },
-  planCardPro: { flex: 1, backgroundColor: 'rgba(59, 130, 246, 0.12)', borderRadius: 18, padding: 14, borderWidth: 1.5, borderColor: 'rgba(59, 130, 246, 0.6)' },
-  bestBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(245, 158, 11, 0.15)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 50, alignSelf: 'flex-start', marginBottom: 8, borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.4)' },
-  bestBadgeText: { color: Colors.amber, fontSize: 8, fontFamily: 'Raleway_800ExtraBold', letterSpacing: 1 },
-  planHeader: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6 },
-  planName: { color: Colors.textSecondary, fontSize: 13, fontFamily: 'Raleway_700Bold', textTransform: 'uppercase', letterSpacing: 1 },
-  planPrice: { color: Colors.brandLight, fontSize: 22, fontFamily: 'Raleway_900Black' },
-  planPer: { color: Colors.textSecondary, fontSize: 10, fontFamily: 'Raleway_400Regular', marginBottom: 12 },
-  planFeatureRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  planFeature: { color: Colors.textPrimary, fontSize: 11, fontFamily: 'Raleway_500Medium', flex: 1 },
 
   ctaSection: { paddingHorizontal: 16, marginBottom: 20 },
   ctaBtn: {
@@ -262,9 +218,6 @@ const s = StyleSheet.create({
   trustPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: Colors.cardBg, borderRadius: 50, borderWidth: 1, borderColor: Colors.border },
   trustText: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_600SemiBold' },
 
-  faqCard: { marginHorizontal: 16, backgroundColor: Colors.cardBg, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
-  faqHeader: { flexDirection: 'row', alignItems: 'center', gap: 7, padding: 14, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  faqTitle: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_700Bold', letterSpacing: 1.5 },
   faqRow: { flexDirection: 'row', alignItems: 'center', padding: 14 },
   faqBorder: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   faqQ: { flex: 1 },

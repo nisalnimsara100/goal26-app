@@ -1,27 +1,59 @@
 import { Tabs } from 'expo-router';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet, Platform, Dimensions } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '../../constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const { width } = Dimensions.get('window');
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 function TabIcon({
   name,
   focused,
+  isHome,
 }: {
-  name: IconName;
+  name: string;
   focused: boolean;
+  isHome?: boolean;
 }) {
+  if (isHome) {
+    return (
+      <View style={s.homeIconOuter}>
+        <LinearGradient
+          colors={focused ? ['#3B82F6', '#1E40AF'] : ['rgba(59, 130, 246, 0.2)', 'rgba(30, 64, 175, 0.2)']}
+          style={[s.homeIconCircle, focused && s.homeIconActiveShadow]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
+          <Ionicons name="football" size={26} color={focused ? Colors.white : 'rgba(255,255,255,0.6)'} />
+        </LinearGradient>
+      </View>
+    );
+  }
+
   return (
     <View style={s.iconWrap}>
-      <View style={[s.iconContainer, focused && s.iconContainerActive]}>
+      {focused && (
+        <View style={s.activeCircleOuter}>
+          <LinearGradient
+            colors={['rgba(59, 130, 246, 0.15)', 'rgba(30, 64, 175, 0.15)']}
+            style={s.activeCircle}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Ionicons name={name as any} size={22} color={Colors.white} />
+          </LinearGradient>
+        </View>
+      )}
+      {!focused && (
         <Ionicons
-          name={name}
+          name={name as any}
           size={24}
-          color={focused ? Colors.white : Colors.textMuted}
+          color="rgba(255,255,255,0.35)"
         />
-      </View>
+      )}
     </View>
   );
 }
@@ -30,21 +62,36 @@ const s = StyleSheet.create({
   iconWrap: {
     alignItems: 'center',
     justifyContent: 'center',
+    width: '100%',
+    height: 66,
   },
-  iconContainer: {
-    width: 48,
-    height: 48,
+  activeCircleOuter: {
+    width: 48, height: 48,
     borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.2)',
   },
-  iconContainerActive: {
-    backgroundColor: Colors.brand,
-    // Add a subtle glow
-    shadowColor: Colors.brand,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+  activeCircle: {
+    width: '100%', height: '100%',
+    borderRadius: 24,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  homeIconOuter: {
+    width: 56, height: 56,
+    borderRadius: 28,
+    padding: 3,
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.3)',
+  },
+  homeIconCircle: {
+    width: '100%', height: '100%',
+    borderRadius: 27,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  homeIconActiveShadow: {
+    shadowColor: '#3B82F6', shadowOpacity: 0.6, shadowRadius: 15, shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
 });
@@ -57,24 +104,41 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: Colors.black,
+          backgroundColor: '#0D1117',
           borderTopWidth: 0,
-          height: 65 + insets.bottom,
-          paddingBottom: insets.bottom,
-          paddingTop: 0,
-          elevation: 0,
           position: 'absolute',
-          borderTopLeftRadius: 30,
-          borderTopRightRadius: 30,
+          bottom: 20,
+          left: 0,
+          right: 0,
+          marginHorizontal: 16,
+          height: 66,
+          borderRadius: 33,
+          shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
+          elevation: 10,
+          paddingBottom: 0,
+          paddingTop: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        tabBarItemStyle: {
+          height: 66,
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+        tabBarIconStyle: {
+          width: '100%',
+          height: '100%',
         },
         tabBarShowLabel: false,
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="news"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'home' : 'home-outline'} focused={focused} />
+            <TabIcon name={focused ? 'newspaper' : 'newspaper-outline'} focused={focused} />
           ),
         }}
       />
@@ -82,15 +146,15 @@ export default function TabLayout() {
         name="matches"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'football' : 'football-outline'} focused={focused} />
+            <TabIcon name={focused ? 'trophy' : 'trophy-outline'} focused={focused} />
           ),
         }}
       />
       <Tabs.Screen
-        name="map"
+        name="index"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'location' : 'location-outline'} focused={focused} />
+            <TabIcon name="football" focused={focused} isHome />
           ),
         }}
       />
@@ -98,7 +162,7 @@ export default function TabLayout() {
         name="standings"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'podium' : 'podium-outline'} focused={focused} />
+            <TabIcon name={focused ? 'search' : 'search-outline'} focused={focused} />
           ),
         }}
       />
@@ -106,15 +170,12 @@ export default function TabLayout() {
         name="pro"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name={focused ? 'flash' : 'flash-outline'} focused={focused} />
+            <TabIcon name={focused ? 'person' : 'person-outline'} focused={focused} />
           ),
         }}
       />
-      {/* Hide news tab from bar — it's merged into Home */}
-      <Tabs.Screen
-        name="news"
-        options={{ href: null }}
-      />
+      {/* Hidden tabs */}
+      <Tabs.Screen name="map" options={{ href: null }} />
     </Tabs>
   );
 }

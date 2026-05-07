@@ -6,6 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 
+// Components
+import VenueCard from '../../components/VenueCard';
+
 const { width, height } = Dimensions.get('window');
 
 const IMG_SOFI   = require('../../../assets/images/app/stadium_sofi.png');
@@ -144,48 +147,14 @@ export default function MapScreen() {
           ))}
         </View>
 
-        {/* Bottom sheet or hint */}
+        {/* Bottom sheet Area */}
         <ScrollView style={s.bottomArea} showsVerticalScrollIndicator={false}>
           {selectedCity ? (
-            <View style={s.sheet}>
-              <View style={s.sheetHandle} />
-              <View style={s.sheetTop}>
-                <View style={s.sheetTitleBlock}>
-                  <View style={s.sheetCountryRow}>
-                    <MaterialCommunityIcons name="map-marker" size={14} color={Colors.brand} />
-                    <Text style={s.sheetCountry}>{selectedCity.country}</Text>
-                  </View>
-                  <Text style={s.sheetCity}>{selectedCity.name}</Text>
-                  <Text style={s.sheetStadium}>{selectedCity.stadium}</Text>
-                </View>
-                <TouchableOpacity style={s.closeBtn} onPress={() => setSelected(null)}>
-                  <Ionicons name="close" size={16} color={Colors.textSecondary} />
-                </TouchableOpacity>
-              </View>
-
-              {/* Stadium image */}
-              {selectedCity.img && (
-                <Image source={stageImg} style={s.stadiumImg} />
-              )}
-
-              {/* Stats grid */}
-              <View style={s.sheetStats}>
-                {[
-                  { icon: 'people-outline', label: 'Capacity', value: selectedCity.capacity, color: Colors.brand },
-                  { icon: 'football-outline', label: 'Matches', value: `${selectedCity.matches} games`, color: Colors.teal },
-                  { icon: 'flag-outline', label: 'Nation', value: selectedCity.country, color: Colors.amber },
-                  { icon: 'star-outline', label: 'Status', value: 'Confirmed', color: Colors.teal },
-                ].map((st) => (
-                  <View key={st.label} style={s.sheetStat}>
-                    <View style={[s.sheetStatIcon, { backgroundColor: st.color + '18' }]}>
-                      <Ionicons name={st.icon as any} size={16} color={st.color} />
-                    </View>
-                    <Text style={s.sheetStatLabel}>{st.label}</Text>
-                    <Text style={s.sheetStatValue}>{st.value}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <VenueCard 
+              {...selectedCity} 
+              image={selectedCity.img ? stageImg : null}
+              onClose={() => setSelected(null)}
+            />
           ) : (
             <View style={s.hintCard}>
               <MaterialCommunityIcons name="gesture-tap" size={24} color={Colors.brand} />
@@ -203,23 +172,23 @@ export default function MapScreen() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.black },
+  root: { flex: 1, backgroundColor: Colors.navyDeep },
   safe: { flex: 1 },
 
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerTitle: { color: Colors.textPrimary, fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
-  headerSub: { color: Colors.brand, fontSize: 11, fontWeight: '700', letterSpacing: 0.5, marginTop: 1 },
+  headerTitle: { color: Colors.white, fontSize: 22, fontFamily: 'Raleway_900Black', letterSpacing: -0.5 },
+  headerSub: { color: Colors.brand, fontSize: 11, fontFamily: 'Raleway_700Bold', letterSpacing: 0.5, marginTop: 1 },
 
   countryFilter: { flexDirection: 'row', paddingHorizontal: 16, marginBottom: 8, gap: 8 },
   filterPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 50, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   filterPillActive: { backgroundColor: Colors.brand, borderColor: Colors.brand },
-  filterText: { color: Colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  filterTextA: { color: Colors.white, fontWeight: '700' },
+  filterText: { color: Colors.textSecondary, fontSize: 12, fontFamily: 'Raleway_600SemiBold' },
+  filterTextA: { color: Colors.white, fontFamily: 'Raleway_800ExtraBold' },
 
   mapContainer: { marginHorizontal: 16, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, position: 'relative', marginBottom: 10 },
   mapBg: { ...StyleSheet.absoluteFillObject, backgroundColor: '#05080F' },
-  mapLabel: { position: 'absolute', color: '#2A2A40', fontSize: 9, fontWeight: '900', letterSpacing: 2, textTransform: 'uppercase' },
+  mapLabel: { position: 'absolute', color: '#2A2A40', fontSize: 9, fontFamily: 'Raleway_900Black', letterSpacing: 2, textTransform: 'uppercase' },
 
   cityPin: { position: 'absolute', width: 36, height: 44, alignItems: 'center' },
   aura: { position: 'absolute', width: 30, height: 30, borderRadius: 15, backgroundColor: Colors.brand + '15', top: 3, left: 3 },
@@ -227,38 +196,20 @@ const s = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: Colors.brand, marginTop: 8, alignItems: 'center', justifyContent: 'center', shadowColor: Colors.brand, shadowOpacity: 0.8, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
   dotActive: { backgroundColor: Colors.teal, width: 20, height: 20, borderRadius: 10, shadowColor: Colors.teal, marginTop: 5 },
   cityLabelBox: { backgroundColor: Colors.black + 'CC', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 6, marginTop: 2, borderWidth: 1, borderColor: Colors.teal + '40' },
-  cityLabelText: { color: Colors.teal, fontSize: 8, fontWeight: '700' },
+  cityLabelText: { color: Colors.teal, fontSize: 8, fontFamily: 'Raleway_700Bold' },
 
   mapLegend: { position: 'absolute', bottom: 10, right: 10, gap: 4 },
   mapLegendRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendTxt: { color: Colors.textSecondary, fontSize: 8, fontWeight: '600' },
+  legendTxt: { color: Colors.textSecondary, fontSize: 8, fontFamily: 'Raleway_600SemiBold' },
 
   statsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 12 },
   statCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: Colors.surface, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: Colors.border },
-  statCount: { fontSize: 18, fontWeight: '900' },
-  statCountry: { color: Colors.textSecondary, fontSize: 10, fontWeight: '600', flex: 1 },
+  statCount: { fontSize: 18, fontFamily: 'Raleway_900Black' },
+  statCountry: { color: Colors.textSecondary, fontSize: 10, fontFamily: 'Raleway_600SemiBold', flex: 1 },
 
   bottomArea: { flex: 1 },
-  sheet: { marginHorizontal: 16, backgroundColor: Colors.surface, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: Colors.border, alignSelf: 'center', marginTop: 10, marginBottom: 6 },
-  sheetTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 14 },
-  sheetTitleBlock: { flex: 1 },
-  sheetCountryRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 },
-  sheetCountry: { color: Colors.brand, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
-  sheetCity: { color: Colors.textPrimary, fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
-  sheetStadium: { color: Colors.textSecondary, fontSize: 12, fontWeight: '500', marginTop: 2 },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
-
-  stadiumImg: { width: '100%', height: 130, resizeMode: 'cover' },
-
-  sheetStats: { flexDirection: 'row', flexWrap: 'wrap', padding: 10, gap: 8 },
-  sheetStat: { width: '47%', backgroundColor: Colors.black, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: Colors.border, alignItems: 'flex-start', gap: 6 },
-  sheetStatIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  sheetStatLabel: { color: Colors.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
-  sheetStatValue: { color: Colors.textPrimary, fontSize: 14, fontWeight: '800' },
-
   hintCard: { marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: Colors.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: Colors.border },
-  hintTitle: { color: Colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  hintSub: { color: Colors.textSecondary, fontSize: 11, marginTop: 2 },
+  hintTitle: { color: Colors.textPrimary, fontSize: 14, fontFamily: 'Raleway_700Bold' },
+  hintSub: { color: Colors.textSecondary, fontSize: 11, fontFamily: 'Raleway_400Regular', marginTop: 2 },
 });
