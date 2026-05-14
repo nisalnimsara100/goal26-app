@@ -79,7 +79,7 @@ export default function ProScreen() {
           <View style={s.card}>
             <View style={s.cardHeader}>
               <MaterialCommunityIcons name="star-circle" size={14} color={Colors.teal} />
-              <Text style={s.cardHeaderText}>WHAT'S INCLUDED</Text>
+            <Text style={s.cardHeaderText}>WHAT&apos;S INCLUDED</Text>
             </View>
             {BENEFITS.map((b, i) => (
               <BenefitItem 
