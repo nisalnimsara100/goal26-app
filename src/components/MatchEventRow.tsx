@@ -23,7 +23,7 @@ export default function MatchEventRow({
   return (
     <View style={[styles.container, { backgroundColor: color + '08', borderColor: color + '22' }]}>
       <View style={[styles.minBadge, { backgroundColor: color + '20', borderColor: color + '40' }]}>
-        <Text style={[styles.minText, { color: color }]}>{min}'</Text>
+        <Text style={[styles.minText, { color: color }]}>{min}&apos;</Text>
       </View>
       <View style={[styles.iconCircle, { backgroundColor: color + '18' }]}>
         <Ionicons name={iconName as any} size={16} color={color} />
